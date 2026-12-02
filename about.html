@@ -17,7 +17,7 @@
   <div class="about">
     <h2>What this chart shows</h2>
     <p><strong>BTC Spot</strong> is the weekly Monday price from <a href="https://dailysatprice.com">dailysatprice.com</a> (2013 → today, CoinGecko source, daily → weekly Monday bucket).</p>
-    <p><strong>MSTR MNAV-adjusted price</strong> = <span class="mono">MNAV × BTC spot</span> where <span class="mono">MNAV = (Market Cap + Debt + Preferred) / BTC NAV</span>. Uses the <code>MSTR.csv</code> and <code>STR*.csv</code> weekly snapshots. Weekly Monday bucket, same as BTC.</p>
+    <p><strong>MSTR MNAV-adjusted price</strong> = <span class="mono">MNAV × BTC spot</span> where <span class="mono">MNAV = (Market Cap + Debt + Preferred − Cash) / BTC NAV</span>, with cash being Strategy's USD reserve plus cash on hand. Uses the <code>MSTR.csv</code> and <code>STR*.csv</code> weekly snapshots. Weekly Monday bucket, same as BTC.</p>
     <p><strong>Rainbow bands</strong> are a log-regression fit <span class="mono">price = exp(a·ln(b+x)+c)</span> evaluated at each week index <span class="mono">x</span>. Bands are that center line shifted in log space by <span class="mono">bandWidth=0.3</span> steps — same method as the classic Bitcoin rainbow chart. They show where each sentiment band (Fire sale → Max bubble) sits if the trend continues — not a price forecast.</p>
 
     <div class="prose-box">

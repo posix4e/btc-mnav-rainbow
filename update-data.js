@@ -73,15 +73,18 @@ function readMnavData(filepath) {
     const marketCap = toNum(row['market_cap']);
     const debt = toNum(row['debt']) || 0;
     const pref = toNum(row['pref']) || 0;
+    // Dollars held (USD reserve + cash) come off enterprise value, as in
+    // Strategy's own enterprise_value column. Empty before late 2025.
+    const cash = (toNum(row['usd_reserve']) || 0) + (toNum(row['usd_cash']) || 0);
     const btcNav = btcHoldings && spotPrice ? btcHoldings * spotPrice : null;
     let naiveMnav = null, advancedMnav = null, naiveAdj = null, advancedAdj = null;
     if (marketCap > 0 && btcNav > 0 && spotPrice > 0) {
       naiveMnav = marketCap / btcNav;
       naiveAdj = naiveMnav * spotPrice;
-      advancedMnav = (marketCap + debt + pref) / btcNav;
+      advancedMnav = (marketCap + debt + pref - cash) / btcNav;
       advancedAdj = advancedMnav * spotPrice;
     }
-    rows.push({ date, spotPrice, naiveMnav, advancedMnav, naiveMnavAdjustedPrice: naiveAdj, advancedMnavAdjustedPrice: advancedAdj, btcHoldings, marketCap, debt, pref, mstrSharePrice: toNum(row['close']), btcNav });
+    rows.push({ date, spotPrice, naiveMnav, advancedMnav, naiveMnavAdjustedPrice: naiveAdj, advancedMnavAdjustedPrice: advancedAdj, btcHoldings, marketCap, debt, pref, cash, mstrSharePrice: toNum(row['close']), btcNav });
   }
   rows.sort((a, b) => a.date.localeCompare(b.date));
   const weekly = toMondayWeekly(rows);
