@@ -1,0 +1,13 @@
+date,change_usd,instrument,event
+2020-12-11,650000000,0.750% Convertible Senior Notes due 2025,issued
+2021-02-19,1050000000,0% Convertible Senior Notes due 2027,issued
+2021-06-14,500000000,6.125% Senior Secured Notes due 2028,issued
+2022-03-23,205000000,Silvergate bitcoin-backed term loan,borrowed
+2023-03-24,-205000000,Silvergate bitcoin-backed term loan,repaid
+2024-03-08,800000000,0.625% Convertible Senior Notes due 2030,issued
+2024-03-18,603750000,0.875% Convertible Senior Notes due 2031,issued
+2024-06-17,800000000,2.25% Convertible Senior Notes due 2032,issued
+2024-07-15,-650000000,0.750% Convertible Senior Notes due 2025,converted or redeemed
+2024-09-19,1010000000,0.625% Convertible Senior Notes due 2028,issued
+2024-09-26,-500000000,6.125% Senior Secured Notes due 2028,redeemed
+2024-11-21,3000000000,0% Convertible Senior Notes due 2029,issued

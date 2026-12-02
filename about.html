@@ -33,6 +33,7 @@
       <li>All dates normalized to Monday of ISO week for exact BTC↔MNAV joining.</li>
       <li>Log scale on Y axis; rainbow fit re-computed from full BTC history on each data build.</li>
       <li>Holdings/debt/preferred are point-in-time; intraday stock moves make MNAV noisy — weekly bucket smooths it.</li>
+      <li>Strategy's download only reports debt from 2024-12-31. Earlier weeks use the face value of each note or loan from its issue date to its retirement, taken from the company's press releases and filings (<code>debt-history.csv</code>).</li>
       <li>This is not investment advice.</li>
     </ul>
 

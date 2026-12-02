@@ -6,6 +6,10 @@ const { parse } = require('csv-parse/sync');
 const BTC_CSV_PATH = 'dailysatprice_latest.csv';
 const MNAV_CSV_PATH = 'MSTR.csv';
 const OUTPUT_JS_PATH = 'data.js';
+// Face value of debt for the years before Strategy's download reports it
+// (its debt column starts 2024-12-31). One row per issue or retirement, from
+// the company's press releases and SEC filings.
+const DEBT_HISTORY_PATH = 'debt-history.csv';
 const STR_FILES = { STRC: 'STRC.csv', STRD: 'STRD.csv', STRF: 'STRF.csv', STRK: 'STRK.csv' };
 
 // ---- date helpers ----
@@ -61,9 +65,24 @@ function readStrData(filepath, name) {
   return weekly;
 }
 
+function readDebtHistory(filepath) {
+  if (!fs.existsSync(filepath)) { console.log(`⚠️  ${filepath} missing: no debt before Strategy's column starts`); return () => 0; }
+  const steps = parse(fs.readFileSync(filepath, 'utf-8'), { columns: true, skip_empty_lines: true })
+    .map((r) => ({ date: r.date, change: toNum(r.change_usd) || 0 }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+  return (date) => steps.reduce((sum, s) => (s.date <= date ? sum + s.change : sum), 0);
+}
+
 function readMnavData(filepath) {
   if (!fs.existsSync(filepath)) { console.log(`❌ Missing ${filepath}`); return []; }
   const records = parse(fs.readFileSync(filepath, 'utf-8'), { columns: true, skip_empty_lines: true });
+  const debtBefore = readDebtHistory(DEBT_HISTORY_PATH);
+  const reported = records.filter((r) => toNum(r['debt']) != null).map((r) => ({ date: r['timestamp'].split(' ')[0], debt: toNum(r['debt']) })).sort((a, b) => a.date.localeCompare(b.date))[0];
+  if (reported) {
+    const ours = debtBefore(reported.date);
+    const gap = Math.abs(ours - reported.debt) / reported.debt;
+    console.log(`${gap > 0.01 ? '⚠️ ' : '✅'} Debt history reaches $${(ours / 1e6).toFixed(2)}M at ${reported.date}; Strategy reports $${(reported.debt / 1e6).toFixed(2)}M`);
+  }
   const rows = [];
   for (const row of records) {
     const date = (row['timestamp'] || '').split(' ')[0];
@@ -71,7 +90,8 @@ function readMnavData(filepath) {
     const spotPrice = toNum(row['btc_price']);
     const btcHoldings = toNum(row['btc_holdings']);
     const marketCap = toNum(row['market_cap']);
-    const debt = toNum(row['debt']) || 0;
+    const reportedDebt = toNum(row['debt']);
+    const debt = reportedDebt != null ? reportedDebt : debtBefore(date);
     const pref = toNum(row['pref']) || 0;
     // Dollars held (USD reserve + cash) come off enterprise value, as in
     // Strategy's own enterprise_value column. Empty before late 2025.
